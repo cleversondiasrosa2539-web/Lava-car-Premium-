@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lava-Rápido Premium Pro</title>
+    <style>
+        :root {
+            --primary: #00c6ff;
+            --secondary: #0072ff;
+            --bg: #121214;
+            --card: #1c1c1e;
+            --text: #ffffff;
+            --muted: #a1a1aa;
+            --success: #16a34a;
+            --warning: #ca8a04;
+            --purple: #9333ea;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding: 15px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .container { width: 100%; max-width: 500px; background: var(--card); padding: 20px; border-radius: 15px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); margin-bottom: 15px; }
+        h1, h2 { text-align: center; margin-bottom: 20px; background: linear-gradient(45deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 24px; }
+        .form-group { margin-bottom: 12px; position: relative; }
+        label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 14px; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #333; background: #2c2c2e; color: #fff; border-radius: 8px; font-size: 16px; outline: none; }
+        .placa-input { text-transform: uppercase; font-weight: bold; letter-spacing: 1px; }
+        
+        .senha-container { position: relative; display: flex; align-items: center; }
+        .senha-container input { padding-right: 75px; }
+        .btn-olho { position: absolute; right: 12px; background: none; border: none; color: var(--primary); cursor: pointer; font-size: 14px; width: auto; margin: 0; padding: 5px; }
+        
+        .checkbox-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 5px; }
+        .checkbox-item { display: flex; align-items: center; background: #2c2c2e; padding: 12px; border-radius: 8px; border: 1px solid #333; cursor: pointer; }
+        .checkbox-item input { width: auto; margin-right: 12px; transform: scale(1.3); }
+        
+        button { width: 100%; padding: 15px; border: none; background: linear-gradient(45deg, var(--primary), var(--secondary)); color: #fff; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        button.secundario { background: none; border: 1px solid var(--primary); color: var(--primary); }
+        button.voltar { background: #374151; color: #fff; margin-bottom: 15px; }
+        button.navegar { background: linear-gradient(45deg, #10b981, #059669); margin-top: 20px; }
+        button.whatsapp { background: #25d366; color: #fff; margin-top: 5px; }
+        button.sair { background: #b91c1c; padding: 8px; font-size: 13px; width: auto; margin: 0 0 15px auto; display: block; }
+        
+        .item-lista { background: #2c2c2e; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 5px solid var(--primary); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; text-align: center; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; padding: 20px; z-index: 1000; }
+        .modal-content { background: var(--card); padding: 20px; border-radius: 15px; width: 100%; max-width: 450px; position: relative; max-height: 90vh; overflow-y: auto; }
+        .fechar-modal { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: var(--muted); }
+        .hidden { display: none !important; }
+        
+        .pix-box { background: rgba(0, 198, 255, 0.1); border: 1px dashed var(--primary); padding: 12px; border-radius: 8px; margin-top: 10px; text-align: center; }
+        .secao-titulo { color: var(--primary); margin: 15px 0 10px 0; font-size: 16px; font-weight: bold; border-bottom: 1px solid #333; padding-bottom: 5px;}
+    </style>
+</head>
+<body>
+
+    <!-- TELA 1: LOGIN / CADASTRO ADMIN -->
+    <div id="telaLogin" class="container">
+        <h1 id="tituloLogin">Entrar no Sistema</h1>
+        <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" id="loginEmail" placeholder="seuemail@teste.com">
+        </div>
+        <div class="form-group">
+            <label>Senha</label>
+            <div class="senha-container">
+                <input type="password" id="loginSenha" placeholder="******">
+                <button class="btn-olho" type="button" onclick="toggleSenha()">Mostrar</button>
+            </div>
+        </div>
+        <button id="btnPrincipalLogin" onclick="executarLogin()">Entrar</button>
+        <button class="secundario" id="btnAlternarLogin" onclick="alternarModoLogin()">Criar uma Conta Administrativa</button>
+        <button class="secundario" style="border-color: #fff; color: #fff; margin-top: 20px;" onclick="entrarComoCliente()">Área de Consulta do Cliente 🚗</button>
+    </div>
+
+    <!-- TELA 2: FORMULÁRIO DE CADASTRO DO CARRO -->
+    <div id="telaCadastro" class="container hidden">
+        <button class="sair" onclick="deslogar()">Sair / Desconectar</button>
+        <h1>Entrada de Veículo</h1>
+        
+        <div style="background: #2c2c2e; padding: 10px; border-radius: 8px; margin-bottom: 12px; border: 1px dashed var(--primary);">
+            <label style="color: var(--primary); font-weight: bold;">Placa do Veículo (Busca Automática Fixos)</label>
+            <input type="text" id="cadPlaca" class="placa-input" placeholder="ABC1D23" maxlength="7" oninput="buscarPlacaAutomatica(this.value)">
+        </div>
+        <div class="form-group">
+            <label>Nome do Cliente</label>
+            <input type="text" id="cadNome" placeholder="Nome Completo">
+        </div>
+        <div class="form-group">
+            <label>Telefone do Cliente</label>
+            <input type="tel" id="cadTelefone" placeholder="(00) 00000-0000">
+        </div>
+        <div class="form-group">
+            <label>Veículo (Modelo/Cor)</label>
+            <input type="text" id="cadVeiculo" placeholder="Ex: Gol Quadrado Cinza">
+        </div>
+        <div class="form-group">
+            <label>Endereço</label>
+            <input type="text" id="cadEndereco" placeholder="Rua, Número, Bairro">
+        </div>
+        <div class="form-group" style="background: #232326; padding: 10px; border-radius: 8px; border: 1px solid #444;">
+            <label style="color: #ff9f43; font-weight: bold;">🕒 Previsão de Entrega</label>
+            <input type="text" id="cadPrevisao" placeholder="Ex: 14:30 ou Hoje no fim do dia">
+        </div>
+        
+        <div class="form-group">
+            <label style="font-weight: bold; color: #fff;">Serviços Solicitados:</label>
+            <div class="checkbox-grid">
+                <label class="checkbox-item"><input type="checkbox" class="servico-check" value="Ducha"> Ducha</label>
+                <label class="checkbox-item"><input type="checkbox" class="servico-check" value="Lavagem Int/Ext"> Lavagem Int/Ext</label>
+                <label class="checkbox-item"><input type="checkbox" class="servico-check" value="Interna"> Interna</label>
+                <label class="checkbox-item"><input type="checkbox" class="servico-check" value="Cera"> Cera</label>
+                <label class="checkbox-item"><input type="checkbox" class="servico-check" value="Lavagem de Motor"> Lavagem de Motor</label>
+                <label class="checkbox-item"><input type="checkbox" class="servico-check" value="Lavagem por Baixo"> Lavagem por Baixo</label>
+            </div>
+        </div>
+        
+        <button onclick="salvarNovoServico()">Enviar para Fila de Espera</button>
+        
+        <button class="navegar" onclick="mudarTela('telaFila')">📋 Ver Fila de Espera e Histórico ➡️</button>
+        
+        <div style="margin-top: 30px; background: #232326; padding: 12px; border-radius: 8px;">
+            <label style="font-size: 12px;">Configurar Chave Pix do Lava-Rápido:</label>
+            <input type="text" id="configPix" placeholder="Chave Pix" style="padding: 6px; font-size: 14px;">
+            <button onclick="salvarChavePix()" style="padding: 6px; font-size: 13px; margin-top: 5px;">Salvar Pix</button>
+        </div>
+    </div>
+
+    <!-- TELA 3: PÁGINA DE CARROS (FILA DE ESPERA + HISTÓRICO) -->
+    <div id="telaFila" class="container hidden">
+        <button class="voltar" onclick="mudarTela('telaCadastro')">⬅️ Voltar para Cadastro de Carros</button>
+        
+        <h1>Painel de Serviços</h1>
+        
+        <div class="secao-titulo">📋 CARROS NO LAVA-RÁPIDO (NA FILA)</div>
+        <div id="listaFila"></div>
+        
+        <div class="secao-titulo">✅ JÁ FINALIZADOS HOJE</div>
+        <div id="listaHistorico"></div>
+    </div>
+    <!-- TELA 4: CONSULTA EXCLUSIVA DO CLIENTE -->
+    <div id="telaClienteConsulta" class="container hidden">
+        <h1>Acompanhar Meu Carro 🚗</h1>
+        <div class="form-group">
+            <label>Placa do Carro</label>
+            <input type="text" id="buscaPlacaCliente" class="placa-input" placeholder="ABC1D23" maxlength="7">
+        </div>
+        <button onclick="consultarStatusCliente()">Buscar Status</button>
+        <button class="secundario" onclick="window.location.reload()" style="margin-top: 15px;">Voltar ao Login Admin</button>
+        
+        <div id="resultadoCliente" class="hidden" style="margin-top: 20px; padding: 15px; background: #2c2c2e; border-radius: 10px;">
+            <h3 id="cliVeiculo" style="color: var(--primary); text-align: center; margin-bottom: 10px;"></h3>
+            <p><strong>Status Atual:</strong> <span id="cliStatus" class="badge"></span></p>
+            <p><strong>Entrada:</strong> <span id="cliEntrada"></span></p>
+            <p style="font-size: 18px; margin-top: 5px; color: #ff9f43;"><strong>🕒 Previsão de Entrega:</strong> <span id="cliPrevisao"></span></p>
+            <p><strong>Serviços:</strong> <span id="cliServicos"></span></p>
+            <div class="pix-box">
+                <span style="color: #fff; font-weight: bold; font-size: 14px;">💰 PAGAMENTO VIA PIX</span><br>
+                <span id="cliChavePix" style="color: var(--primary); font-size: 15px; word-break: break-all; font-weight: bold;"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: FICHA COMPLETA -->
+    <div id="modalFicha" class="modal">
+        <div class="modal-content">
+            <span class="fechar-modal" onclick="fecharFicha()">&times;</span>
+            <h2>Ficha do Atendimento</h2>
+            <div id="conteudoFicha" style="line-height: 1.6; font-size: 16px; margin-top: 15px;"></div>
+            <div class="form-group" style="margin-top: 15px;">
+                <label>Alterar Status do Serviço</label>
+                <select id="mudarStatusSelect">
+                    <option value="Aguardando na Fila">Aguardando na Fila</option>
+                    <option value="Em Lavagem">Em Lavagem</option>
+                    <option value="Acabamento">Acabamento</option>
+                    <option value="Finalizado e Entregue">Finalizado e Entregue</option>
+                </select>
+            </div>
+            <button onclick="atualizarStatusFicha()">Atualizar Status</button>
+            <button class="whatsapp" onclick="copiarLinkCliente()">📋 Copiar Link do Cliente</button>
+        </div>
+    </div>
+
+    <!-- CONEXÃO FIREBASE E JAVASCRIPT -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyALqgrY0xIVYNjLnMhebS5-gIQPnxr_RfE",
+          authDomain: "lava-rapido-premium.firebaseapp.com",
+          projectId: "lava-rapido-premium",
+          storageBucket: "lava-rapido-premium.firebasestorage.app",
+          messagingSenderId: "1021509308048",
+          appId: "1:1021509308048:web:9e34d43dce5fc35e45d215",
+          measurementId: "G-QE8ZR6PCPZ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let modoLogin = true;
+        let fichaPlacaAtual = "";
+        let minhaChavePixGlobal = "Não cadastrada";
+
+        async function carregarChavePix() {
+            const docSnap = await getDoc(doc(db, "configuracoes", "pix"));
+            if(docSnap.exists()) {
+                minhaChavePixGlobal = docSnap.data().chave || "Não cadastrada";
+                document.getElementById('configPix').value = minhaChavePixGlobal;
+            }
+        }
+        carregarChavePix();
+
+        window.toggleSenha = function() {
+            const campoSenha = document.getElementById('loginSenha');
+            const btnOlho = document.querySelector('.btn-olho');
+            if (campoSenha.type === "password") {
+                campoSenha.type = "text";
+                btnOlho.innerText = "Ocultar";
+            } else {
+                campoSenha.type = "password";
+                btnOlho.innerText = "Mostrar";
+            }
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('telaLogin').classList.add('hidden');
+                mudarTela('telaCadastro');
+                escutarFilaEServicos();
+            } else {
+                if(window.location.search.includes('cliente=true')) {
+                    entrarComoCliente();
+                } else {
+                    document.getElementById('telaLogin').classList.remove('hidden');
+                    ocultarTodasTelas();
+                }
+            }
+        });
+
+        window.mudarTela = function(idTela) {
+            ocultarTodasTelas();
+            document.getElementById(idTela).classList.remove('hidden');
+        }
+
+        function ocultarTodasTelas() {
+            ['telaCadastro', 'telaFila', 'telaClienteConsulta'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+        }
+
+        window.entrarComoCliente = function() {
+            ocultarTodasTelas();
+            document.getElementById('telaLogin').classList.add('hidden');
+            document.getElementById('telaClienteConsulta').classList.remove('hidden');
+        }
+
+        window.alternarModoLogin = function() {
+            modoLogin = !modoLogin;
+            document.getElementById('tituloLogin').innerText = modoLogin ? "Entrar no Sistema" : "Criar Conta Admin";
+            document.getElementById('btnPrincipalLogin').innerText = modoLogin ? "Entrar" : "Cadastrar Conta";
+            document.getElementById('btnAlternarLogin').innerText = modoLogin ? "Criar uma Conta Administrativa" : "Já tenho conta, fazer Login";
+        }
+
+        window.executarLogin = async function() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const senha = document.getElementById('loginSenha').value;
+            if(!email || !senha) return alert("Preencha todos os campos.");
+            try {
+                if (modoLogin) {
+                    await signInWithEmailAndPassword(auth, email, senha);
+                } else {
+                    await createUserWithEmailAndPassword(auth, email, senha);
+                    alert("Conta administrativa criada com sucesso!");
+                }
+            } catch (error) {
+                alert("Erro: " + error.message);
+            }
+        }
+
+        window.deslogar = () => signOut(auth);
+
+        window.salvarChavePix = async function() {
+            const novaChave = document.getElementById('configPix').value.trim();
+            try {
+                await setDoc(doc(db, "configuracoes", "pix"), { chave: novaChave });
+                minhaChavePixGlobal = novaChave;
+                alert("Chave Pix salva!");
+            } catch (error) {
+                alert("Erro: " + error.message);
+            }
+        }
+
+        window.buscarPlacaAutomatica = async function(placa) {
+            const placaLimpa = placa.trim().toUpperCase();
+            if(placaLimpa.length === 7) {
+                const docSnap = await getDoc(doc(db, "clientes_fixos", placaLimpa));
+                if(docSnap.exists()) {
+                    const dados = docSnap.data();
+                    document.getElementById('cadNome').value = dados.nome || "";
+                    document.getElementById('cadTelefone').value = dados.telefone || "";
+                    document.getElementById('cadVeiculo').value = dados.veiculo || "";
+                    document.getElementById('cadEndereco').value = dados.endereco || "";
+                }
+            }
+        }
+
+        window.salvarNovoServico = async function() {
+            const placa = document.getElementById('cadPlaca').value.trim().toUpperCase();
+            const nome = document.getElementById('cadNome').value.trim();
+            const telefone = document.getElementById('cadTelefone').value.trim();
+            const veiculo = document.getElementById('cadVeiculo').value.trim();
+            const endereco = document.getElementById('cadEndereco').value.trim();
+            const previsao = document.getElementById('cadPrevisao').value.trim() || "Não informada";
+            
+            let servicos = [];
+            document.querySelectorAll('.servico-check:checked').forEach(box => servicos.push(box.value));
+
+            if(!placa || !nome || !veiculo) return alert("Placa, Nome e Veículo são obrigatórios!");
+
+            const agora = new Date();
+            const horaEntrada = agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+
+            const dadosAtendimento = {
+                placa, nome, telefone, veiculo, endereco, servicos, previsao, horaEntrada,
+                status: "Aguardando na Fila",
+                dataHora: agora.toISOString()
+            };
+
+            try {
+                await setDoc(doc(db, "fila_espera", placa), dadosAtendimento);
+                await setDoc(doc(db, "clientes_fixos", placa), { placa, nome, telefone, veiculo, endereco });
+                alert("Carro enviado para a Fila!");
+                limparFormularioCadastro();
+                mudarTela('telaFila');
+            } catch (error) {
+                alert("Erro: " + error.message);
+            }
+        }
+
+        function limparFormularioCadastro() {
+            ['cadPlaca', 'cadNome', 'cadTelefone', 'cadVeiculo', 'cadEndereco', 'cadPrevisao'].forEach(id => document.getElementById(id).value = "");
+            document.querySelectorAll('.servico-check').forEach(box => box.checked = false);
+        }
+
+        function escutarFilaEServicos() {
+            onSnapshot(collection(db, "fila_espera"), (snapshot) => {
+                const listaFilaContainer = document.getElementById('listaFila');
+                const listaHistoricoContainer = document.getElementById('listaHistorico');
+                
+                listaFilaContainer.innerHTML = "";
+                listaHistoricoContainer.innerHTML = "";
+                
+                snapshot.forEach((doc) => {
+                    const carro = doc.data();
+                    
+                    const div = document.createElement('div');
+                    div.className = 'item-lista';
+                    div.onclick = () => abrirFichaCompleta(carro);
+                    
+                    let corBadge = "var(--warning)";
+                    if(carro.status === "Em Lavagem") corBadge = "var(--secondary)";
+                    if(carro.status === "Acabamento") corBadge = "var(--purple)";
+                    if(carro.status === "Finalizado e Entregue") corBadge = "var(--success)";
+
+                    div.innerHTML = `
+                        <div>
+                            <strong>${carro.veiculo}</strong><br>
+                            <span style="color: var(--muted); font-size:14px;">Placa: ${carro.placa}</span>
+                        </div>
+                        <span class="badge" style="background: ${corBadge}">${carro.status}</span>
+                    `;
+
+                    if(carro.status === "Finalizado e Entregue") {
+                        listaHistoricoContainer.appendChild(div);
+                    } else {
+                        listaFilaContainer.appendChild(div);
+                    }
+                });
+            });
+        }
+
+        window.abrirFichaCompleta = function(carro) {
+            fichaPlacaAtual = carro.placa;
+            const conteudo = document.getElementById('conteudoFicha');
+            document.getElementById('mudarStatusSelect').value = carro.status;
+
+            conteudo.innerHTML = `
+                <p><strong>Dono:</strong> ${carro.nome}</p>
+                <p><strong>Telefone:</strong> ${carro.telefone || 'Não informado'}</p>
+                <p><strong>Endereço:</strong> ${carro.endereco || 'Não informado'}</p>
+                <p><strong>Entrada:</strong> ${carro.horaEntrada || '--:--'} | <strong>Previsão:</strong> ${carro.previsao}</p>
+                <hr style="margin: 10px 0; border-color: #333;">
+                <p><strong>Veículo:</strong> ${carro.veiculo} | <strong>Placa:</strong> ${carro.placa}</p>
+                <p style="color:var(--primary)"><strong>Serviços:</strong> ${carro.servicos.join(', ') || 'Nenhum'}</p>
+            `;
+            document.getElementById('modalFicha').style.display = "flex";
+        }
+
+        window.fecharFicha = () => document.getElementById('modalFicha').style.display = "none";
+
+        window.atualizarStatusFicha = async function() {
+            const novoStatus = document.getElementById('mudarStatusSelect').value;
+            try {
+                await updateDoc(doc(db, "fila_espera", fichaPlacaAtual), { status: novoStatus });
+                fecharFicha();
+            } catch (error) {
+                alert("Erro: " + error.message);
+            }
+        }
+
+        window.copiarLinkCliente = function() {
+            const linkBase = window.location.href.split('?')[0];
+            const linkCompleto = `${linkBase}?cliente=true`;
+            navigator.clipboard.writeText(linkCompleto).then(() => {
+                alert("🔗 Link do cliente copiado!");
+            }).catch(() => {
+                alert("Link: " + linkCompleto);
+            });
+        }
+    </script>
+</body>
+</html>
